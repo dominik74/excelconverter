@@ -36,9 +36,21 @@ namespace WebExcelConverter.Controllers
 
             try
             {
-                string outputFilePath = _excelService.ConvertExcelToJson(model.File.OpenReadStream(), model.File.FileName);
-
-                ViewBag.JsonFilePath = Path.GetFileName(outputFilePath);
+                string outputFilePath;
+                switch (model.OutputFormat)
+                {
+                    case "json":
+                        outputFilePath = _excelService.ConvertExcelToJson(model.File.OpenReadStream(), model.File.FileName);
+                        break;
+                    case "xml":
+                        outputFilePath = _excelService.ConvertExcelToXml(model.File.OpenReadStream(), model.File.FileName);
+                        break;
+                    default:
+                        throw new Exception("Unsupported output format");
+                }
+                
+                ViewBag.OutputFilePath = Path.GetFileName(outputFilePath);
+                ViewBag.OutputFileExt = Path.GetExtension(outputFilePath).Substring(1).ToUpper();
                 ViewBag.Message = Constants.ConversionSuccess;
 
                 return View("Index");

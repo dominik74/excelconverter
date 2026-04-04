@@ -9,13 +9,14 @@ namespace WebExcelConverter.Controllers
     {
         private readonly ExcelService _excelService;
 
-        public HomeController()
+        public HomeController(ExcelService excelService)
         {
-            _excelService = new ExcelService();
+            _excelService = excelService;
         }
 
         public IActionResult Index()
         {
+            SetInitialViewBagState();
             return View();
         }
 
@@ -24,31 +25,23 @@ namespace WebExcelConverter.Controllers
         {
             if (model.File == null || model.File.Length == 0)
             {
+                SetInitialViewBagState();
                 ViewBag.Message = Constants.FileNotSelected;
                 return View("Index");
             }
 
             if (Path.GetExtension(model.File.FileName).ToLower() != Constants.ExcelFileExtension)
             {
+                SetInitialViewBagState();
                 ViewBag.Message = Constants.InvalidFileType;
                 return View("Index");
             }
 
             try
             {
-                string outputFilePath;
-                switch (model.OutputFormat)
-                {
-                    case "json":
-                        outputFilePath = _excelService.ConvertExcelToJson(model.File.OpenReadStream(), model.File.FileName);
-                        break;
-                    case "xml":
-                        outputFilePath = _excelService.ConvertExcelToXml(model.File.OpenReadStream(), model.File.FileName);
-                        break;
-                    default:
-                        throw new Exception("Unsupported output format");
-                }
-                
+                string outputFilePath = _excelService.Convert(model.File.OpenReadStream(), model.File.FileName, model.OutputFormat);
+
+                SetInitialViewBagState();
                 ViewBag.OutputFilePath = Path.GetFileName(outputFilePath);
                 ViewBag.OutputFileExt = Path.GetExtension(outputFilePath).Substring(1).ToUpper();
                 ViewBag.Message = Constants.ConversionSuccess;
@@ -57,6 +50,7 @@ namespace WebExcelConverter.Controllers
             }
             catch (System.Exception ex)
             {
+                SetInitialViewBagState();
                 ViewBag.Message = $"{Constants.ErrorPrefix} {ex.Message}";
                 return View("Index");
             }
@@ -71,6 +65,11 @@ namespace WebExcelConverter.Controllers
                 return File(fileBytes, "application/json", fileName);
             }
             return NotFound();
+        }
+
+        private void SetInitialViewBagState()
+        {
+            ViewBag.AllOutputFormats = _excelService.GetAllOutputFormats();
         }
     }
 }

@@ -4,11 +4,8 @@ namespace ExcelConverterLibrary
 {
     public class JsonExcelConverter : IExcelConverter
     {
-        /// <summary>
-        /// Method loads excel file and return converted json.
-        /// </summary>
-        /// <param name="filePath">filePath to excel</param>
-        /// <returns>Serialized json to string</returns>
+        public string OutputFormat => "json";
+
         public string Convert(string filePath)
         {
             List<Client> clients = ExcelParser.Parse(filePath);

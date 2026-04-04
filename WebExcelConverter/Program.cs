@@ -1,7 +1,13 @@
+using ExcelConverterLibrary;
+using WebExcelConverter.Services;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
+builder.Services.AddScoped<ExcelService>();
+builder.Services.AddTransient<IExcelConverter, JsonExcelConverter>();
+builder.Services.AddTransient<IExcelConverter, XmlExcelConverter>();
 
 var app = builder.Build();
 

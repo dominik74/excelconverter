@@ -10,6 +10,11 @@ namespace ExcelConverterLibrary
 {
     internal class ExcelParser
     {
+        /// <summary>
+        /// Loads Excel file, and parses it.
+        /// </summary>
+        /// <param name="filePath">File path to Excel file</param>
+        /// <returns></returns>
         public static List<Client> Parse(string filePath)
         {
             Dictionary<string, Client> clients = new Dictionary<string, Client>();

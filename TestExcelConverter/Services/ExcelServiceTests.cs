@@ -8,9 +8,9 @@ namespace TestExcelConverter.Services
     {
         private readonly ExcelService _excelService;
 
-        public ExcelServiceTests()
+        public ExcelServiceTests(ExcelService excelService)
         {
-            _excelService = new ExcelService();
+            _excelService = excelService;
         }
 
         private string CreateValidTestExcelFile()
@@ -44,7 +44,7 @@ namespace TestExcelConverter.Services
             using (var stream = new FileStream(tempExcelFile, FileMode.Open, FileAccess.Read, FileShare.Read))
             {
                 // Act
-                resultFilePath = _excelService.ConvertExcelToJson(stream, originalFileName);
+                resultFilePath = _excelService.Convert(stream, originalFileName, "json");
             }
 
             // Assert

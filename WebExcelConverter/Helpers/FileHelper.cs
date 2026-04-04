@@ -24,25 +24,15 @@ namespace WebExcelConverter.Helpers
         }
 
         /// <summary>
-        /// Compose the output JSON path
+        /// Composes the output path.
         /// </summary>
         /// <param name="originalFileName">Original file name</param>
+        /// <param name="outputExt">Output file extension</param>
         /// <returns></returns>
-        public static string GetJsonOutputPath(string originalFileName)
+        public static string GetOutputPath(string originalFileName, string outputExt)
         {
-            string jsonFileName = Path.GetFileNameWithoutExtension(originalFileName) + Constants.JsonFileExtension;
-            return Path.Combine(Path.GetTempPath(), jsonFileName);
-        }
-
-        /// <summary>
-        /// Compose the output XML path
-        /// </summary>
-        /// <param name="originalFileName">Original file name</param>
-        /// <returns></returns>
-        public static string GetXmlOutputPath(string originalFileName)
-        {
-            string xmlFileName = Path.GetFileNameWithoutExtension(originalFileName) + Constants.XmlFileExtension;
-            return Path.Combine(Path.GetTempPath(), xmlFileName);
+            string outputFileName = Path.GetFileNameWithoutExtension(originalFileName) + "." + outputExt;
+            return Path.Combine(Path.GetTempPath(), outputFileName);
         }
     }
 }

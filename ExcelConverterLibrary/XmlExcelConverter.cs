@@ -10,11 +10,8 @@ namespace ExcelConverterLibrary
 {
     public class XmlExcelConverter : IExcelConverter
     {
-        /// <summary>
-        /// Method loads excel file and returns converted xml.
-        /// </summary>
-        /// <param name="filePath">filePath to excel</param>
-        /// <returns>Serialized xml to string</returns>
+        public string OutputFormat => "xml";
+
         public string Convert(string filePath)
         {
             List<Client> clients = ExcelParser.Parse(filePath);

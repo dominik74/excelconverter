@@ -8,30 +8,36 @@ namespace WebExcelConverter.Services
 {
     public class ExcelService
     {
-        private readonly IExcelConverter _jsonConverter;
-        private readonly IExcelConverter _xmlConverter;
+        private readonly IEnumerable<IExcelConverter> _converters;
 
-        public ExcelService()
+        public ExcelService(IEnumerable<IExcelConverter> converters)
         {
-            _jsonConverter = new JsonExcelConverter();
-            _xmlConverter = new XmlExcelConverter();
+            _converters = converters;
         }
 
         /// <summary>
-        /// Converts Excel to JSON using the library
+        /// Converts Excel file to the specified file format using the library
         /// </summary>
         /// <param name="fileStream">Stream with Excel file</param>
         /// <param name="originalFileName">Original file name</param>
+        /// <param name="outputFormat">Output format (output file extension)</param>
         /// <returns></returns>
-        public string ConvertExcelToJson(Stream fileStream, string originalFileName)
+        public string Convert(Stream fileStream, string originalFileName, string outputFormat)
         {
             string tempFilePath = FileHelper.SaveUploadedFile(fileStream);
 
             try
             {
-                string jsonResult = _jsonConverter.Convert(tempFilePath);
-                string outputPath = FileHelper.GetJsonOutputPath(originalFileName);
-                File.WriteAllText(outputPath, jsonResult);
+                var converter = _converters.FirstOrDefault(c => c.OutputFormat == outputFormat);
+
+                if (converter == null)
+                {
+                    throw new Exception("Converter for the specified output format not found");
+                }
+
+                string result = converter.Convert(tempFilePath);
+                string outputPath = FileHelper.GetOutputPath(originalFileName, outputFormat);
+                File.WriteAllText(outputPath, result);
                 return outputPath;
             }
             finally
@@ -51,36 +57,12 @@ namespace WebExcelConverter.Services
         }
 
         /// <summary>
-        /// Converts Excel to XML using the library
+        /// Returns all supported output formats
         /// </summary>
-        /// <param name="fileStream">Stream with Excel file</param>
-        /// <param name="originalFileName">Original file name</param>
         /// <returns></returns>
-        public string ConvertExcelToXml(Stream fileStream, string originalFileName)
+        public IEnumerable<string> GetAllOutputFormats()
         {
-            string tempFilePath = FileHelper.SaveUploadedFile(fileStream);
-
-            try
-            {
-                string xmlResult = _xmlConverter.Convert(tempFilePath);
-                string outputPath = FileHelper.GetXmlOutputPath(originalFileName);
-                File.WriteAllText(outputPath, xmlResult);
-                return outputPath;
-            }
-            finally
-            {
-                try
-                {
-                    if (File.Exists(tempFilePath))
-                    {
-                        File.Delete(tempFilePath);
-                    }
-                }
-                catch (IOException ex)
-                {
-                    Console.WriteLine($"Warning: Could not delete temp file {tempFilePath}. Error: {ex.Message}");
-                }
-            }
+            return _converters.Select(c => c.OutputFormat).ToList();
         }
     }
 }

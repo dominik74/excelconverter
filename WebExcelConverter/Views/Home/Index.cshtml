@@ -15,9 +15,11 @@
         <input type="file" name="File" class="form-control" required />
 
         <label class="form-label fw-bold mt-2">Vyberte výstupní formát:</label>
-        <select name="OutputFormat" class="form-control" required >
-            <option value="json">JSON</option>
-            <option value="xml">XML</option>
+        <select name="OutputFormat" class="form-control" required>
+            @foreach (string format in ViewBag.AllOutputFormats ?? new List<string>())
+            {
+                <option value="@format">@format.ToUpper()</option>
+            }
         </select>
     </div>
 
